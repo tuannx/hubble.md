@@ -105,7 +105,8 @@
 		"files": [
 			"out/**",
 			"!out/skills/**",
-			"!out/native/hubble-sync"
+			"!out/native/hubble-sync",
+			"!out/native/hubble-sync.exe"
 		],
 		"extraResources": [
 			{

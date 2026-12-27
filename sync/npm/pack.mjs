@@ -11,7 +11,12 @@ import {
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildDesktop, buildRelease, platforms } from "./native.mjs";
+import {
+  binaryName,
+  buildDesktop,
+  buildRelease,
+  platforms,
+} from "./native.mjs";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const target = `${process.platform}-${process.arch}`;
@@ -64,9 +69,9 @@ function pack(channel, pkg, executable = binary) {
     );
     if (pkg.os || pkg.bundledTargets) {
       mkdirSync(join(stage, "bin"));
-      const dest = join(stage, "bin/hubble-sync");
+      const dest = join(stage, "bin", binaryName());
       copyFileSync(executable, dest);
-      chmodSync(dest, 0o755);
+      if (process.platform !== "win32") chmodSync(dest, 0o755);
     }
     if (pkg.name === main.name) {
       copyFileSync("npm/README.md", join(stage, "README.md"));

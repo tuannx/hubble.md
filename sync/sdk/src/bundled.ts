@@ -38,9 +38,13 @@ export function binaryPath(): string {
     root = dirname(manifest);
   }
   // Electron can read the manifest in ASAR, but spawn needs a real path.
-  const executable = join(root, "bin", "hubble-sync");
+  const executable = join(
+    root,
+    "bin",
+    process.platform === "win32" ? "hubble-sync.exe" : "hubble-sync",
+  );
   const path = process.versions.electron
-    ? executable.replace("/app.asar/", "/app.asar.unpacked/")
+    ? executable.replace(/([/\\])app\.asar([/\\])/, "$1app.asar.unpacked$2")
     : executable;
   try {
     accessSync(path, constants.X_OK);

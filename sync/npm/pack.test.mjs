@@ -7,7 +7,9 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -22,7 +24,7 @@ const native = join(registry, `hubble-sync-${target}-${version}.tgz`);
 const local = join(root, "target/npm/local", target, archive);
 
 function temp(t) {
-  const dir = mkdtempSync("/tmp/ss-pack-");
+  const dir = mkdtempSync(join(tmpdir(), "ss-pack-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
@@ -119,9 +121,13 @@ test("incompatible IPC fails before resolving a fallback binary", async (t) => {
   const server = createServer((socket) =>
     socket.once("data", () => socket.end('{"version":999}\n')),
   );
-  await new Promise((resolve) =>
-    server.listen(join(stateDir, "ss.sock"), resolve),
-  );
+  const endpoint =
+    process.platform === "win32"
+      ? `\\\\.\\pipe\\hubble-sync-pack-${process.pid}`
+      : join(stateDir, "ss.sock");
+  if (process.platform === "win32")
+    await writeFile(join(stateDir, "ss.pipe"), endpoint);
+  await new Promise((resolve) => server.listen(endpoint, resolve));
   try {
     await assert.rejects(
       app.HubbleSync.connect({ stateDir }),

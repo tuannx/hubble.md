@@ -50,9 +50,13 @@ jobs:
             target: linux-x64
           - os: ubuntu-24.04-arm
             target: linux-arm64
+          - os: windows-latest
+            target: win32-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        if: runner.os == 'Windows'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -64,19 +68,23 @@ jobs:
       - name: Build CLI and self-contained npm archive
         env:
           TARGET: ${{ matrix.target }}
+        shell: bash
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then
             rustup target add aarch64-apple-darwin x86_64-apple-darwin
             node npm/pack.mjs --universal-mac
             bin=target/npm
+            exe=hubble-sync
           else
             node npm/pack.mjs
             bin=target/npm
-            node npm/native.mjs "$bin/hubble-sync" --release
-            "$bin/hubble-sync" --version
+            exe=hubble-sync
+            if [[ "$RUNNER_OS" == Windows_NT ]]; then exe=hubble-sync.exe; fi
+            node npm/native.mjs "$bin/$exe" --release
+            "$bin/$exe" --version
           fi
           mkdir -p target/release-assets
-          tar -czf "target/release-assets/hubble-sync-$TARGET.tar.gz" -C "$bin" hubble-sync
+          tar -czf "target/release-assets/hubble-sync-$TARGET.tar.gz" -C "$bin" "$exe"
           cp target/npm/local/"$TARGET"/*.tgz "target/release-assets/hubble-sync-npm-$TARGET.tgz"
       - run: node --test npm/pack.test.mjs
       - if: matrix.target == 'linux-x64'

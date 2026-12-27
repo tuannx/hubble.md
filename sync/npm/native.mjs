@@ -12,13 +12,19 @@ export const platforms = {
   "darwin-x64": "x86_64-apple-darwin",
   "linux-arm64": "aarch64-unknown-linux-gnu",
   "linux-x64": "x86_64-unknown-linux-gnu",
+  "win32-x64": "x86_64-pc-windows-msvc",
 };
 
 const target = resolve(root, process.env.CARGO_TARGET_DIR || "target");
 
+export function binaryName(platform = process.platform) {
+  return platform === "win32" ? "hubble-sync.exe" : "hubble-sync";
+}
+
 export function buildRelease(triple) {
   run("cargo", ["build", "--locked", "--release", "--target", triple]);
-  return resolve(target, triple, "release/hubble-sync");
+  const exe = triple.includes("windows") ? ".exe" : "";
+  return resolve(target, triple, `release/hubble-sync${exe}`);
 }
 
 // A Linux dev daemon can outlive Vite. Replacing its directory entry lets
@@ -38,13 +44,20 @@ export function buildDesktop(
   mkdirSync(dirname(output), { recursive: true });
   if (!release) {
     run("cargo", ["build", "--locked"]);
-    install(resolve(target, "debug/hubble-sync"), output);
+    install(resolve(target, "debug", binaryName(platform)), output);
     return;
   }
   if (platform === "linux") {
     const triple = platforms[`linux-${arch}`];
     if (!triple)
       throw new Error(`Unsupported Hubble Sync Linux architecture: ${arch}`);
+    install(buildRelease(triple), output);
+    return;
+  }
+  if (platform === "win32") {
+    const triple = platforms[`win32-${arch}`];
+    if (!triple)
+      throw new Error(`Unsupported Hubble Sync Windows architecture: ${arch}`);
     install(buildRelease(triple), output);
     return;
   }

@@ -24,7 +24,7 @@ Call `stop.abort()` when the workspace closes. A subscription yields a snapshot,
 
 ## Which daemon runs?
 
-Installation starts nothing. Each `connect()` first contacts `ss.sock` inside the state directory, chosen in order from `stateDir`, `HUBBLE_SYNC_STATE`, and `~/.hubble-sync`. An existing legacy state directory or environment override is still honored on upgrade. The directory holds the index, registrations, lock and socket. Keep it private to your account.
+Installation starts nothing. Each `connect()` first contacts the local daemon endpoint inside the state directory (`ss.sock` on Unix, the named pipe in `ss.pipe` on Windows), chosen in order from `stateDir`, `HUBBLE_SYNC_STATE`, and `~/.hubble-sync`. An existing legacy state directory or environment override is still honored on upgrade. The directory holds the index, registrations, lock and endpoint. Keep it private to your account.
 
 - A compatible running daemon wins, even across package versions. No executable lookup is needed. An incompatible protocol or permission failure surfaces as an error.
 - On a missing or refused socket, the client starts the installed package's binary detached. The daemon lock handles simultaneous launches. A standalone installation on PATH is left alone. Use `HubbleSync.connect({ binary: "/trusted/path/to/hubble-sync" })` to select a different fallback. Use `binaryPath()` to inspect the bundled path.
@@ -33,7 +33,7 @@ Installation starts nothing. Each `connect()` first contacts `ss.sock` inside th
 
 ## Build and test from a Hubble Sync checkout
 
-Use matching Rust and Node host architectures on macOS or glibc Linux (arm64 or x64). Install a C compiler for SQLite. From `sync/` in a standalone checkout run
+Use matching Rust and Node host architectures on macOS, glibc Linux (arm64 or x64), or Windows x64. Install a C compiler for SQLite. From `sync/` in a standalone checkout run
 
 ```sh
 npm --prefix sdk ci
@@ -47,7 +47,7 @@ The local archive is self-contained and specific to the build host. For example,
 pnpm add --offline /path/to/hubble.md/sync/target/npm/local/darwin-arm64/hubble-sync-0.0.1-alpha.5.tgz
 ```
 
-For registry distribution, each host also produces a platform package and an identical portable JS package under `target/npm/registry/`. Build on every supported host and distribute the four `@hubble-sync/<platform>-<arch>` packages before the main package. The main package pins them as optional dependencies. Keep optional dependencies enabled for automatic startup. No install script or runtime download is required. The build does not publish anything.
+For registry distribution, each host also produces a platform package and an identical portable JS package under `target/npm/registry/`. Build on every supported host and distribute the `@hubble-sync/<platform>-<arch>` packages before the main package. The main package pins them as optional dependencies. Keep optional dependencies enabled for automatic startup. No install script or runtime download is required. The build does not publish anything.
 
 ## Electron packaging
 
@@ -57,7 +57,9 @@ Install as a production dependency, keep `hubble-sync` external to the main proc
 {
   "asarUnpack": [
     "**/node_modules/hubble-sync/bin/hubble-sync",
-    "**/node_modules/@hubble-sync/*/bin/hubble-sync"
+    "**/node_modules/hubble-sync/bin/hubble-sync.exe",
+    "**/node_modules/@hubble-sync/*/bin/hubble-sync",
+    "**/node_modules/@hubble-sync/*/bin/hubble-sync.exe"
   ]
 }
 ```
