@@ -29,8 +29,9 @@ if (!triple || !host.includes(`host: ${triple}\n`))
 
 const sdk = JSON.parse(readFileSync("sdk/package.json", "utf8"));
 const { version, engines } = sdk;
+const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
-run("npm", ["--prefix", "sdk", "run", "build"]);
+run(npm, ["--prefix", "sdk", "run", "build"]);
 const binary = buildRelease(triple);
 if (
   execFileSync(binary, ["--version"], { encoding: "utf8" }).trim() !==
@@ -82,14 +83,10 @@ function pack(channel, pkg, executable = binary) {
           copyFileSync(join("sdk", file), join(stage, file));
         }
     }
-    execFileSync(
-      "npm",
-      ["pack", "--ignore-scripts", "--pack-destination", out],
-      {
-        cwd: stage,
-        stdio: "inherit",
-      },
-    );
+    execFileSync(npm, ["pack", "--ignore-scripts", "--pack-destination", out], {
+      cwd: stage,
+      stdio: "inherit",
+    });
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }
