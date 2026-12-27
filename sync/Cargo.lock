@@ -269,6 +269,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hubble-sync"
+version = "0.0.1-alpha.5"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "clap",
+ "notify",
+ "rusqlite",
+ "rustix",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "uuid",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
 name = "inotify"
 version = "0.11.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -564,22 +581,6 @@ name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
-
-[[package]]
-name = "hubble-sync"
-version = "0.0.1-alpha.5"
-dependencies = [
- "anyhow",
- "blake3",
- "clap",
- "notify",
- "rusqlite",
- "rustix",
- "serde",
- "serde_json",
- "tempfile",
- "uuid",
-]
 
 [[package]]
 name = "slab"
