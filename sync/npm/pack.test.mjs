@@ -13,13 +13,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { runNpm } from "./cli.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const tsc =
-  process.platform === "win32"
-    ? "sdk/node_modules/.bin/tsc.cmd"
-    : "sdk/node_modules/.bin/tsc";
+const tsc = join(root, "sdk/node_modules/typescript/bin/tsc");
 const { version } = JSON.parse(readFileSync(join(root, "sdk/package.json")));
 const target = `${process.platform}-${process.arch}`;
 const archive = `hubble-sync-${version}.tgz`;
@@ -37,8 +34,7 @@ function temp(t) {
 function install(t, ...packages) {
   const cwd = temp(t);
   writeFileSync(join(cwd, "package.json"), '{"private":true,"type":"module"}');
-  execFileSync(
-    npm,
+  runNpm(
     [
       "install",
       "--offline",
@@ -59,8 +55,9 @@ function install(t, ...packages) {
   `,
   );
   execFileSync(
-    join(root, tsc),
+    process.execPath,
     [
+      tsc,
       "--strict",
       "--skipLibCheck",
       "--noEmit",

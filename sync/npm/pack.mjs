@@ -11,6 +11,7 @@ import {
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { runNpm } from "./cli.mjs";
 import {
   binaryName,
   buildDesktop,
@@ -29,9 +30,7 @@ if (!triple || !host.includes(`host: ${triple}\n`))
 
 const sdk = JSON.parse(readFileSync("sdk/package.json", "utf8"));
 const { version, engines } = sdk;
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
-run(npm, ["--prefix", "sdk", "run", "build"]);
+runNpm(["--prefix", "sdk", "run", "build"], { stdio: "inherit" });
 const binary = buildRelease(triple);
 if (
   execFileSync(binary, ["--version"], { encoding: "utf8" }).trim() !==
@@ -83,7 +82,7 @@ function pack(channel, pkg, executable = binary) {
           copyFileSync(join("sdk", file), join(stage, file));
         }
     }
-    execFileSync(npm, ["pack", "--ignore-scripts", "--pack-destination", out], {
+    runNpm(["pack", "--ignore-scripts", "--pack-destination", out], {
       cwd: stage,
       stdio: "inherit",
     });
